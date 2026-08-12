@@ -1,0 +1,35 @@
+name: Build iOS dylib
+
+on:
+  push:
+    branches: ["iOS"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["iOS"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache cargo
+        uses: swatinem/rust-cache@v2
+
+      - name: Build release dylib
+        run: cargo build --release --target aarch64-apple-ios
+
+      - name: Upload libmoonwave.dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: libmoonwave-ios
+          path: target/aarch64-apple-ios/release/libmoonwave.dylib
+          if-no-files-found: error
